@@ -1,37 +1,40 @@
-from flask import Flask
+"""Sistema de Gestão da Merenda Escolar - menu principal (integra os 5 módulos)."""
+from modulos import cadastro, estoque, cardapio, distribuicao, relatorios
 
-app = Flask(__name__)
+
+def criar_todas_as_tabelas():
+    # A ordem importa: cadastro primeiro (outros módulos dependem dele)
+    for modulo in (cadastro, estoque, cardapio, distribuicao, relatorios):
+        modulo.criar_tabelas()
 
 
-@app.route("/")
-def inicio():
-    return """
-    <!DOCTYPE html>
-    <html lang="pt-br">
-    <head>
-        <meta charset="UTF-8">
-        <title>Gestão da Merenda Escolar</title>
-    </head>
-
-    <body>
-        <h1>🍽️ Gestão da Merenda Escolar</h1>
-
-        <p>Sistema em desenvolvimento.</p>
-
-        <h2>Módulos</h2>
-
-        <ul>
-            <li>👤 Cadastro e Usuários</li>
-            <li>📦 Estoque e Alimentos</li>
-            <li>🍽️ Cardápio e Planejamento</li>
-            <li>🍴 Distribuição e Atendimento</li>
-            <li>📊 Relatórios e Painel</li>
-        </ul>
-
-    </body>
-    </html>
-    """
+def main():
+    criar_todas_as_tabelas()
+    while True:
+        print("\n=== GESTÃO DA MERENDA ESCOLAR ===")
+        print("1 - Cadastros e usuários")
+        print("2 - Estoque e alimentos")
+        print("3 - Cardápio e planejamento")
+        print("4 - Distribuição e atendimento")
+        print("5 - Relatórios e painel")
+        print("0 - Sair")
+        opcao = input("Escolha: ").strip()
+        if opcao == "1":
+            cadastro.menu()
+        elif opcao == "2":
+            estoque.menu()
+        elif opcao == "3":
+            cardapio.menu()
+        elif opcao == "4":
+            distribuicao.menu()
+        elif opcao == "5":
+            relatorios.menu()
+        elif opcao == "0":
+            print("Até logo!")
+            break
+        else:
+            print("Opção inválida.")
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    main()
