@@ -1,18 +1,40 @@
 import streamlit as st
-from banco import supabase
 
 def tela():
-    st.title("Estoque e Alimentos")
-    st.write("Controlar alimentos, entradas e saídas.")
-
+    st.title("Grupo 2 - Estoque")
+    st.subheader("Entrada de Alimentos")
+    
+    # 1. Cria uma lista na memória para guardar os itens do estoque provisoriamente
+    if "lista_estoque" not in st.session_state:
+        st.session_state["lista_estoque"] = []
+    
     with st.form("form_estoque"):
-        nome = st.text_input("Nome do Alimento")
-        lote = st.text_input("Lote")
+        nome_alimento = st.text_input("Nome do Alimento (ex: Arroz, Feijão, Óleo)")
+        quantidade = st.number_input("Quantidade", min_value=0.0, step=0.5)
+        unidade = st.selectbox("Unidade de Medida", ["Kg", "Litros", "Pacotes", "Unidades"])
         validade = st.date_input("Data de Validade")
-        quantidade = st.number_input("Quantidade", min_value=0.0)
-        unidade = st.selectbox("Unidade de Medida", ["kg", "litros", "unidades", "pacotes"])
-        tipo = st.radio("Tipo de Recebimento", ["Semestral (Não perecível)", "Semanal (Perecível)"])
-        submit = st.form_submit_button("Registrar Alimento")
+        
+        salvar = st.form_submit_button("Salvar no Estoque")
+        
+        if salvar:
+            if nome_alimento != "":
+                # Adiciona o que foi digitado na lista da memória
+                st.session_state["lista_estoque"].append({
+                    "Alimento": nome_alimento,
+                    "Qtd": quantidade,
+                    "Medida": unidade,
+                    "Validade": validade.strftime("%d/%m/%Y")
+                })
+                st.success(f"Alimento '{nome_alimento}' adicionado à lista!")
+            else:
+                st.warning("Por favor, informe o nome do alimento.")
 
-        if submit:
-            st.success(f"{nome} adicionado visualmente! (Integração Supabase em breve)")
+    # 2. Mostra a tabela de produtos logo abaixo do formulário
+    st.divider()
+    st.subheader("Itens Atuais no Estoque")
+    
+    # Verifica se a lista tem algo salvo. Se sim, mostra a tabela; se não, avisa que está vazia.
+    if len(st.session_state["lista_estoque"]) > 0:
+        st.table(st.session_state["lista_estoque"])
+    else:
+        st.info("Nenhum alimento registrado no momento.")

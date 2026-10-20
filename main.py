@@ -5,24 +5,48 @@ import modulo_cardapio
 import modulo_distribuicao
 import modulo_relatorios
 
-st.set_page_config(page_title="Gestão de Merenda Escolar", layout="wide")
+st.set_page_config(page_title="Gestão de Merenda", layout="wide")
 
-st.sidebar.title("Navegação")
-menu = st.sidebar.radio("Selecione o Módulo:", [
-    "1. Cadastro e Usuários (G1)",
-    "2. Estoque e Alimentos (G2)",
-    "3. Cardápio e Planejamento (G3)",
-    "4. Distribuição (G4)",
-    "5. Relatórios e Painel (G5)"
-])
+# 1. Cria as variáveis na memória se não existirem
+if "autenticado" not in st.session_state:
+    st.session_state["autenticado"] = False
+if "perfil" not in st.session_state:
+    st.session_state["perfil"] = None
 
-if menu == "1. Cadastro e Usuários (G1)":
+# 2. Mostra tela de login se não estiver logado
+if not st.session_state["autenticado"]:
     modulo_usuarios.tela()
-elif menu == "2. Estoque e Alimentos (G2)":
-    modulo_estoque.tela()
-elif menu == "3. Cardápio e Planejamento (G3)":
-    modulo_cardapio.tela()
-elif menu == "4. Distribuição (G4)":
-    modulo_distribuicao.tela()
-elif menu == "5. Relatórios e Painel (G5)":
-    modulo_relatorios.tela()
+
+# 3. Mostra o sistema se estiver logado
+else:
+    st.sidebar.title("Menu da Merenda")
+    
+    # Exibe quem está logado e o botão de sair
+    st.sidebar.success(f"Perfil: {st.session_state['perfil']}")
+    if st.sidebar.button("Sair (Logout)"):
+        st.session_state["autenticado"] = False
+        st.session_state["perfil"] = None
+        st.rerun()
+        
+    st.sidebar.divider()
+    
+    # MONTANDO O MENU DINÂMICO
+    # Por padrão, todos veem estas 3 opções:
+    opcoes_menu = ["📦 Estoque", "🍽️ Cardápio", "🥣 Distribuição"]
+    
+    # Se o perfil for Administrador, adicionamos os Relatórios na lista!
+    if st.session_state["perfil"] == "Administrador":
+        opcoes_menu.append("📊 Relatórios")
+    
+    # Desenha o menu na tela baseado na lista montada acima
+    opcao = st.sidebar.radio("Escolha o módulo:", opcoes_menu)
+
+    # Navegação
+    if opcao == "📦 Estoque":
+        modulo_estoque.tela()
+    elif opcao == "🍽️ Cardápio":
+        modulo_cardapio.tela()
+    elif opcao == "🥣 Distribuição":
+        modulo_distribuicao.tela()
+    elif opcao == "📊 Relatórios":
+        modulo_relatorios.tela()
