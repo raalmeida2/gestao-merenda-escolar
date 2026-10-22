@@ -5,7 +5,7 @@ import modulo_cardapio
 import modulo_distribuicao
 import modulo_relatorios
 
-st.set_page_config(page_title="Gestão de Merenda", layout="wide")
+st.set_page_config(page_title="Gestão da Merenda Escolar", layout="wide")
 
 # 1. Cria as variáveis na memória se não existirem
 if "autenticado" not in st.session_state:
